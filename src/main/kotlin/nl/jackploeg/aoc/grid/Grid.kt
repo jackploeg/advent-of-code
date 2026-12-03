@@ -44,6 +44,17 @@ class CharacterGrid(val grid: MutableMap<Cell, Char>) : Map<Cell, Char> by grid 
             println()
         }
     }
+
+    fun rows(): Array<Map<Cell, Char>> =
+        this.grid.entries
+            .groupBy { it.key.row }
+            .toSortedMap()
+            .values
+            .map { entries ->
+                entries.sortedBy { it.key.col }
+                    .associate { it.key to it.value }
+            }
+            .toTypedArray()
 }
 
 typealias IntGrid = Map<Cell, Int>

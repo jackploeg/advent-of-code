@@ -18,34 +18,27 @@ internal class Day02Test {
 
   @Test
   fun testDay02PartOneTestInput() {
-    assertEquals(16, day02.partOne(DAY_02_TEST))
+    assertEquals(-1, day02.partOne(DAY_02_TEST))
   }
 
   @Test
-  fun testDay02PartOneTestInput2() {
-    assertEquals(30, day02.partOne(DAY_02_TEST2))
-  }
-
-  @Test
-  fun testDay02PartTwoTestInput3() {
-    assertEquals(32, day02.partTwo(DAY_02_TEST3))
+  fun testDay02PartTwoTestInput() {
+    assertEquals(-1, day02.partTwo(DAY_02_TEST))
   }
 
   @Test
   fun testDay02PartOne() {
-    assertEquals(3645, day02.partOne(DAY_02))
+    assertEquals(-1, day02.partOne(DAY_02))
   }
 
   @Test
   fun testDay02PartTwo() {
-    assertEquals(5887, day02.partTwo(DAY_02))
+    assertEquals(-1, day02.partTwo(DAY_02))
   }
 
   companion object {
     private const val DAY_02: String = "advent-of-code-input/2026/day02.input"
 
     private const val DAY_02_TEST: String = "advent-of-code-input/2026/day02.test"
-    private const val DAY_02_TEST2: String = "advent-of-code-input/2026/day02.test2"
-    private const val DAY_02_TEST3: String = "advent-of-code-input/2026/day02.test3"
   }
 }
