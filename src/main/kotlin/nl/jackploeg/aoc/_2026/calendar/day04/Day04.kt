@@ -15,7 +15,16 @@ class Day04 @Inject constructor(
     fun partTwo(filename: String): Int =
         generatorFactory.forFile(filename).read() { input ->
             val totalCode = input.joinToString("")
-            determineInstructions(totalCode)
+            length@for (length in (1..totalCode.length)) {
+                val solution = MutableList(length) { '? '}
+                totalCode.forEachIndexed { i, char ->
+                    val index = i % length
+                    if (solution[index] == '?') solution[index]
+                    else if (solution[index]<> char && char < > '?') continue@length
+                }
+                return@read
+            }
+
         }
 
     private fun determineInstructions(line: String): Int {
