@@ -1,8 +1,6 @@
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
-apply(plugin = "kotlin")
-apply(plugin = "kotlin-kapt")
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -10,8 +8,8 @@ java {
 }
 
 plugins {
-    kotlin("jvm") version "1.9.22"
-    kotlin("kapt") version "1.9.22"
+    kotlin("jvm") version "2.4.21"
+    kotlin("kapt") version "2.4.21"
     application
     jacoco
 }
@@ -25,28 +23,28 @@ repositories {
 
 dependencies {
     // main dependencies
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.16.0")
-    implementation("io.arrow-kt:arrow-core:1.2.1")
-    implementation("org.apache.commons:commons-text:1.10.0")
+    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.23.0")
+    implementation("io.arrow-kt:arrow-core:2.2.3")
+    implementation("org.apache.commons:commons-text:1.15.0")
     implementation("org.apache.commons:commons-math3:3.6.1")
     implementation("org.apache.commons:commons-geometry-core:1.0")
     implementation("org.apache.commons:commons-geometry-euclidean:1.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
-    implementation("tools.aqua:z3-turnkey:4.12.2.1")
-    implementation("org.jgrapht:jgrapht-core:1.5.2")
-    implementation("org.ejml:ejml-all:0.43")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+    implementation("tools.aqua:z3-turnkey:4.14.1")
+    implementation("org.jgrapht:jgrapht-core:1.5.3")
+    implementation("org.ejml:ejml-all:0.46.1")
 
     // used for generating skeletons
-    implementation("com.squareup:kotlinpoet:1.15.3")
+    implementation("com.squareup:kotlinpoet:2.4.0")
 
     // dependency injection library and annotation procressing
-    implementation("com.google.dagger:dagger:2.50")
-    kapt("com.google.dagger:dagger-compiler:2.50")
-    kaptTest("com.google.dagger:dagger-compiler:2.50")
+    implementation("com.google.dagger:dagger:2.60.1")
+    kapt("com.google.dagger:dagger-compiler:2.60.1")
+    kaptTest("com.google.dagger:dagger-compiler:2.60.1")
 
     // test libraries
     testImplementation(kotlin("test"))
-    testImplementation("org.junit.jupiter:junit-jupiter:5.10.1")
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
 }
 
 tasks.test {
@@ -72,11 +70,11 @@ tasks.jacocoTestReport {
 }
 
 tasks.withType<KotlinCompile> {
-    kotlinOptions.jvmTarget = "17"
+    compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 }
 
 jacoco {
-    toolVersion = "0.8.11"
+    toolVersion = "0.8.15"
 }
 
 sourceSets {

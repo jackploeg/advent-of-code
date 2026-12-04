@@ -1,6 +1,5 @@
 package nl.jackploeg.aoc._2024.calendar.day21
 
-import arrow.core.memoize
 import nl.jackploeg.aoc.generators.InputGenerator
 import java.util.*
 import javax.inject.Inject
@@ -26,9 +25,18 @@ class Day21 @Inject constructor(
         }
     }
 
-    private val memoizedGetPathLength = ::getPathLength.memoize()
+    private val pathLengthCache = mutableMapOf<Triple<Map<Char, Key>, String, Int>, Long>()
+    private val pathsCache = mutableMapOf<Triple<Map<Char, Key>, Char, Char>, List<String>>()
 
-    private val memoizedPaths = ::paths.memoize()
+    private fun memoizedGetPathLength(keyPad: Map<Char, Key>, code: String, indirections: Int): Long =
+        pathLengthCache.getOrPut(Triple(keyPad, code, indirections)) {
+            getPathLength(keyPad, code, indirections)
+        }
+
+    private fun memoizedPaths(keyPad: Map<Char, Key>, start: Char, end: Char): List<String> =
+        pathsCache.getOrPut(Triple(keyPad, start, end)) {
+            paths(keyPad, start, end)
+        }
 
     private fun getPathLength(keyPad: Map<Char, Key>, code: String, indirections: Int): Long {
         if (indirections == 0) {

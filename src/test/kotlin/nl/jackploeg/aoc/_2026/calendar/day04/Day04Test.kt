@@ -23,7 +23,7 @@ internal class Day04Test {
 
   @Test
   fun testDay04PartTwoTestInput() {
-    assertEquals(-1, day04.partTwo(DAY_04_TEST))
+    assertEquals(16, day04.partTwo(DAY_04_TEST2))
   }
 
   @Test
@@ -33,12 +33,13 @@ internal class Day04Test {
 
   @Test
   fun testDay04PartTwo() {
-    assertEquals(-1, day04.partTwo(DAY_04))
+    assertEquals(1857, day04.partTwo(DAY_04))
   }
 
   companion object {
     private const val DAY_04: String = "advent-of-code-input/2026/day04.input"
 
     private const val DAY_04_TEST: String = "advent-of-code-input/2026/day04.test"
+    private const val DAY_04_TEST2: String = "advent-of-code-input/2026/day04.test2"
   }
 }

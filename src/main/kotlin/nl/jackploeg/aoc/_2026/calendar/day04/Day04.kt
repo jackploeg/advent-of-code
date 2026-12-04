@@ -12,20 +12,25 @@ class Day04 @Inject constructor(
             input.sumOf { line -> determineInstructions(line) }
         }
 
-    fun partTwo(filename: String): Int =
-        generatorFactory.forFile(filename).read() { input ->
+    fun partTwo(filename: String): Int {
+        return generatorFactory.forFile(filename).read() { input ->
             val totalCode = input.joinToString("")
-            length@for (length in (1..totalCode.length)) {
-                val solution = MutableList(length) { '? '}
+            length@ for (length in 1..totalCode.length) {
+                val solution = MutableList(length) { '?' }
                 totalCode.forEachIndexed { i, char ->
                     val index = i % length
-                    if (solution[index] == '?') solution[index]
-                    else if (solution[index]<> char && char < > '?') continue@length
+                    if (solution[index] == '?') {
+                        solution[index] = char
+                    }
+                    else if (solution[index] != char && char != '?') {
+                        continue@length
+                    }
                 }
-                return@read
+                return@read length
             }
-
+            0
         }
+    }
 
     private fun determineInstructions(line: String): Int {
         val instruction = instructionCombinations(line.length).firstOrNull { combo ->
@@ -36,7 +41,7 @@ class Day04 @Inject constructor(
         return instruction?.length ?: 0
     }
 
-    private fun String.matches(other: String) : Boolean {
+    private fun String.matches(other: String): Boolean {
         if (this.length != other.length) return false
         for (i in 0 until this.length) {
             if (this[i] != '?' && this[i] != other[i]) return false
