@@ -7,118 +7,106 @@ import nl.jackploeg.aoc.generators.InputGenerator.InputGeneratorFactory
 class Day06 @Inject constructor(
     private val generatorFactory: InputGeneratorFactory,
 ) {
-    fun partOne(filename: String): Int = generatorFactory.forFile(filename).readAs(::day06) { input ->
+    fun partOne(filename: String): Int = buildGrid(filename).let { grid ->
+        grid[grid.size / 2][grid.size / 2]
+    }
+
+    fun partTwo(filename: String, positionsFilename: String): String {
+        val rows = buildGrid(filename)
+        val instructions = generatorFactory.forFile(positionsFilename).read { it.toList() }
+        val referencePoints = (1..3).map { light ->
+            val (x, y) = instructions[light - 1].split(',').map(String::toInt)
+            positionOf(rows, light) to Position(x, y)
+        }
+        val transformation = findTransformation(referencePoints)
+        val result = transformation.apply(positionOf(rows, instructions[3].toInt()))
+        return "${result.x},${result.y}"
+    }
+
+    private data class Position(val x: Int, val y: Int) {
+        operator fun plus(other: Position) = Position(x + other.x, y + other.y)
+        operator fun minus(other: Position) = Position(x - other.x, y - other.y)
+    }
+
+    private data class Orientation(val swapAxes: Boolean, val xSign: Int, val ySign: Int) {
+        fun apply(position: Position): Position = if (swapAxes) {
+            Position(position.y * xSign, position.x * ySign)
+        } else {
+            Position(position.x * xSign, position.y * ySign)
+        }
+    }
+
+    private data class Transformation(val orientation: Orientation, val offset: Position) {
+        fun apply(position: Position): Position = orientation.apply(position) + offset
+    }
+
+    private fun findTransformation(referencePoints: List<Pair<Position, Position>>): Transformation {
+        val (firstGridPosition, firstKnownPosition) = referencePoints.first()
+        for (swapAxes in listOf(false, true)) {
+            for (xSign in listOf(-1, 1)) {
+                for (ySign in listOf(-1, 1)) {
+                    val orientation = Orientation(swapAxes, xSign, ySign)
+                    val offset = firstKnownPosition - orientation.apply(firstGridPosition)
+                    val transformation = Transformation(orientation, offset)
+                    if (referencePoints.all { (gridPosition, knownPosition) ->
+                            transformation.apply(gridPosition) == knownPosition
+                        }) {
+                        return transformation
+                    }
+                }
+            }
+        }
+        error("The reference positions do not describe a rotation or reflection of the grid")
+    }
+
+    private fun positionOf(rows: List<List<Int>>, light: Int): Position {
+        val row = rows.indexOfFirst { light in it }
+        require(row >= 0) { "Light $light is not in the grid" }
+        return Position(rows[row].indexOf(light), row)
+    }
+
+    private fun buildGrid(filename: String): List<List<Int>> = generatorFactory.forFile(filename).readAs(::day06) { input ->
         val lights = mutableMapOf<Int, MutableSet<Int>>()
-        input.forEach { lights[it.first] = it.second.toMutableSet() }
-        lights.values.flatMap { it }.filter { lights[it] == null }.forEach { light -> lights[light] = mutableSetOf() }
-        lights.forEach { light ->
-            light.value.forEach { connection ->
-                lights[connection]?.add(light.key)
+        input.forEach { (light, connections) ->
+            val neighbors = lights.getOrPut(light) { mutableSetOf() }
+            connections.forEach { connection ->
+                neighbors.add(connection)
+                lights.getOrPut(connection) { mutableSetOf() }.add(light)
             }
         }
 
-        val corners = lights.filter { it.value.size == 2 }.toList()
-        val borders = lights.filter { it.value.size == 3 }.toList()
-        val enclosed = lights.filter { it.value.size == 4 }.toList()
+        val sideLength = Math.sqrt(lights.size.toDouble()).toInt()
+        require(sideLength * sideLength == lights.size) { "The lights do not form a square grid" }
 
-        val bordersize = Math.sqrt(enclosed.size.toDouble()).toInt()
-
-        val rows = mutableListOf<MutableList<Int>>()
-
-        val row0 = mutableListOf<Int>()
-        var current = corners.first().first
-        row0.add(current)
-        repeat(bordersize) {
-            val next = borders.first { it.second.contains(current)&& !row0.contains(it.first) }
-            row0.add(next.first)
-            current = next.first
+        val visited = mutableSetOf<Int>()
+        val firstCorner = lights.entries.first { it.value.size == 2 }.key
+        val firstRow = mutableListOf(firstCorner)
+        visited.add(firstCorner)
+        repeat(sideLength - 1) {
+            val next = lights.getValue(firstRow.last()).first { neighbor ->
+                neighbor !in visited && lights.getValue(neighbor).size < 4
+            }
+            firstRow.add(next)
+            visited.add(next)
         }
-        row0.add(corners.first { it.second.contains(current) && it.first != row0[0] }.first)
 
-        rows.add(row0.toMutableList())
-
-        val centerRowIndex = (bordersize / 2) + 1
-
-        for (i in 1..centerRowIndex) {
+        val rows = mutableListOf(firstRow)
+        repeat(sideLength - 1) {
+            val above = rows.last()
             val row = mutableListOf<Int>()
-            row.add(borders.filter { it.second.contains(rows[i - 1][0]) && !rows.flatMap { it }.contains(it.first) }
-                .first().first)
-            for (j in 1..centerRowIndex) {
-                row.add(enclosed.filter {
-                    it.second.contains(rows[i - 1][j]) && it.second.contains(row.last()) && !rows.flatMap { it }.contains(it.first)
-                }.first().first)
+            for (column in 0 until sideLength) {
+                val left = row.lastOrNull()
+                val next = lights.getValue(above[column]).single { neighbor ->
+                    neighbor !in visited && (left == null || neighbor in lights.getValue(left))
+                }
+                row.add(next)
+                visited.add(next)
             }
             rows.add(row)
         }
 
-        rows.last().last()
+        rows
     }
-
-    fun partTwo(filename: String): String = generatorFactory.forFile(filename).readAs(::day06) { input ->
-        val lights = mutableMapOf<Int, MutableSet<Int>>()
-        input.forEach { lights[it.first] = it.second.toMutableSet() }
-        lights.values.flatMap { it }.filter { lights[it] == null }.forEach { light -> lights[light] = mutableSetOf() }
-        lights.forEach { light ->
-            light.value.forEach { connection ->
-                lights[connection]?.add(light.key)
-            }
-        }
-
-        val corners = lights.filter { it.value.size == 2 }.toList()
-        val borders = lights.filter { it.value.size == 3 }.toList()
-        val enclosed = lights.filter { it.value.size == 4 }.toList()
-
-        val bordersize = Math.sqrt(enclosed.size.toDouble()).toInt()
-
-        val rows = mutableListOf<MutableList<Int>>()
-
-        val row0 = mutableListOf<Int>()
-        var current = corners.first().first
-        row0.add(current)
-        repeat(bordersize) {
-            val next = borders.first { it.second.contains(current) && !row0.contains(it.first) }
-            row0.add(next.first)
-            current = next.first
-        }
-        row0.add(corners.first { it.second.contains(current) && it.first != row0[0] }.first)
-
-        rows.add(row0.toMutableList())
-
-        for (i in 1..bordersize) {
-            val row = mutableListOf<Int>()
-            row.add(borders.filter { it.second.contains(rows[i - 1][0]) && !rows.flatMap { it }.contains(it.first) }
-                .first().first)
-            for (j in 1..bordersize) {
-                row.add(enclosed.filter {
-                    it.second.contains(rows[i - 1][j]) && it.second.contains(row.last()) && !rows.flatMap { it }
-                        .contains(it.first)
-                }.first().first)
-            }
-            row.add(borders.filter { it.second.contains(rows[i - 1][bordersize + 1]) && it.second.contains(row.last()) && !row.contains(it.first) && !rows.flatMap { it }
-                .contains(it.first) }
-                .first().first)
-            rows.add(row)
-        }
-
-        val rowLast = mutableListOf<Int>()
-        rowLast.add(corners.filter { it.second.contains(rows[bordersize][0]) && !rows.flatMap { it }.contains(it.first) }
-            .first().first)
-        for (j in 1..bordersize) {
-            rowLast.add(borders.filter {
-                it.second.contains(rows[bordersize][j]) && it.second.contains(rowLast.last()) && !rows.flatMap { it }
-                    .contains(it.first)
-            }.first().first)
-        }
-        rowLast.add(corners.filter { it.second.contains(rows[bordersize][bordersize+1]) && !rows.flatMap { it }.contains(it.first) }
-            .first().first)
-        rows.add(rowLast)
-
-        rows.forEach { println(it) }
-
-
-        ""
-    }
-
 
     private fun day06(line: String): Pair<Int, List<Int>> {
         val (light, connections) = line.split('-')
