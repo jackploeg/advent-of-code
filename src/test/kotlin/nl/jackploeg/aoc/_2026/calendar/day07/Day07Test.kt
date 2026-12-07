@@ -33,7 +33,7 @@ internal class Day07Test {
 
     @Test
     fun testDay07PartTwo() {
-        assertEquals(-1, day07.partTwo(DAY_07, "X"))
+        assertEquals("16807,12500", day07.partTwo(DAY_07, "X"))
     }
 
     companion object {

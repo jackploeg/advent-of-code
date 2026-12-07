@@ -1,8 +1,11 @@
 package nl.jackploeg.aoc._2026.calendar.day07
 
-import javax.inject.Inject
-import kotlin.Int
+import com.microsoft.z3.Context
+import com.microsoft.z3.RatNum
+import com.microsoft.z3.RealExpr
+import com.microsoft.z3.Status
 import nl.jackploeg.aoc.generators.InputGenerator.InputGeneratorFactory
+import javax.inject.Inject
 
 class Day07 @Inject constructor(
     private val generatorFactory: InputGeneratorFactory,
@@ -15,7 +18,8 @@ class Day07 @Inject constructor(
             locations.values.filter { it.x == null || it.y == null }.forEach { location ->
                 if (location.relation == Relation.RELATIVE &&
                     locations[location.location1]?.x != null &&
-                    locations[location.location1]?.y != null) {
+                    locations[location.location1]?.y != null
+                ) {
                     locations[location.id] = location.copy(
                         x = locations[location.location1]?.x!! + location.relX!!,
                         y = locations[location.location1]?.y!! + location.relY!!
@@ -28,8 +32,8 @@ class Day07 @Inject constructor(
                     locations[location.location2]?.y != null
                 ) {
                     locations[location.id] = location.copy(
-                        x = (locations[location.location1]?.x!! + locations[location.location2]?.x!!)/2,
-                        y = (locations[location.location1]?.y!! + locations[location.location2]?.y!!)/2
+                        x = (locations[location.location1]?.x!! + locations[location.location2]?.x!!) / 2,
+                        y = (locations[location.location1]?.y!! + locations[location.location2]?.y!!) / 2
                     )
                 }
             }
@@ -37,81 +41,75 @@ class Day07 @Inject constructor(
         "${locations["SHOVEL"]?.x},${locations["SHOVEL"]?.y}"
     }
 
-    fun partTwo(filename: String, lookFor: String): String = generatorFactory.forFile(filename).readAs(::day07) { input ->
+    fun partTwo(filename: String, lookFor: String): String =
+        generatorFactory.forFile(filename).readAs(::day07) { input ->
 
-        val locations=  input.filterNotNull().toMutableList()
+            val locations = input.filterNotNull().toList()
 
-        val locationDetails = locations.associateBy { it.id }.toMutableMap()
+            var resultX: Int
+            var resultY: Int
 
-        var xFound = false
-        while (!xFound) {
-            (locations + locationDetails.values).forEach { location ->
-                if (locationDetails[location.id]?.hasXY() != true) {
-                    if (location.relation == Relation.RELATIVE &&
-                        locationDetails[location.location1]?.hasXY() == true
-                    ) {
-                        locationDetails[location.id] = location.copy(
-                            x = locationDetails[location.location1]?.x!! + location.relX!!,
-                            y = locationDetails[location.location1]?.y!! + location.relY!!
-                        )
-                    }
-                    if (location.relation == Relation.BETWEEN &&
-                        locationDetails[location.location1]?.x != null &&
-                        locationDetails[location.location1]?.y != null &&
-                        locationDetails[location.location2]?.x != null &&
-                        locationDetails[location.location2]?.y != null
-                    ) {
-                        locationDetails[location.id] = location.copy(
-                            x = (locationDetails[location.location1]?.x!! + locationDetails[location.location2]?.x!!) / 2,
-                            y = (locationDetails[location.location1]?.y!! + locationDetails[location.location2]?.y!!) / 2
-                        )
-                    }
-                } else if (locationDetails[location.id]?.hasXY() == true &&
-                    location.location1 != null &&
-                    locationDetails[location.location1]?.hasXY() != true) {
-                    if (location.relation == Relation.RELATIVE                    ) {
-                        locationDetails[location.location1] = location.copy(
-                            id = location.location1,
-                            relation = Relation.ABSOLUTE,
-                            x = locationDetails[location.id]?.x!! - location.relX!!,
-                            y = locationDetails[location.id]?.y!! - location.relY!!
-                        )
-                    }
+            Context().use { context ->
+                val solver = context.mkSolver()
+                val variables = mutableMapOf<String, RealExpr>()
 
-                    if (location.relation == Relation.BETWEEN &&
-                        locationDetails[location.location1]?.hasXY() == true &&
-                        locationDetails[location.location2]?.hasXY() != true &&
-                        location.location2 != null
-                    ) {
-                        locationDetails[location.location2] = location.copy(
-                            id = location.location2,
-                            relation = Relation.ABSOLUTE,
-                            x = locationDetails[location.id]?.x!!.minus(locationDetails[location.location1]?.x!!).plus(locationDetails[location.id]?.x!!),
-                            y = locationDetails[location.id]?.y!!.minus(locationDetails[location.location1]?.y!!).plus(locationDetails[location.id]?.y!!),
-                        )
-                    }
+                fun x(id: String): RealExpr =
+                    variables.getOrPut("${id}_x") { context.mkRealConst("${id}_x") }
 
-                    if (location.relation == Relation.BETWEEN &&
-                        locationDetails[location.location1]?.hasXY() != true &&
-                        locationDetails[location.location2]?.hasXY() == true
-                    ) {
-                        locationDetails[location.location1] = location.copy(
-                            id = location.location1,
-                            relation = Relation.ABSOLUTE,
-                            x = locationDetails[location.id]?.x!!.minus(locationDetails[location.location2]?.x!!).plus(locationDetails[location.id]?.x!!),
-                            y = locationDetails[location.id]?.y!!.minus(locationDetails[location.location2]?.y!!).plus(locationDetails[location.id]?.y!!),
-                        )
-                    }
+                fun y(id: String): RealExpr =
+                    variables.getOrPut("${id}_y") { context.mkRealConst("${id}_y") }
 
+                locations.filter { it.relation == Relation.ABSOLUTE }.forEach { location ->
+                    solver.add(context.mkEq(x(location.id), context.mkInt(location.x!!)))
+                    solver.add(context.mkEq(y(location.id), context.mkInt(location.y!!)))
                 }
-            }
-            xFound = locationDetails[lookFor]?.hasXY() == true
-        }
-        println(locationDetails["WR"])
-        println(locationDetails["C"])
-        "${locationDetails[lookFor]?.x},${locationDetails[lookFor]?.y}"
 
-    }
+                locations.filter { it.relation == Relation.RELATIVE }.forEach { location ->
+                    solver.add(
+                        context.mkEq(
+                            x(location.id),
+                            context.mkAdd(x(location.location1!!), context.mkInt(location.relX!!))
+                        )
+                    )
+                    solver.add(
+                        context.mkEq(
+                            y(location.id),
+                            context.mkAdd(y(location.location1), context.mkInt(location.relY!!))
+                        )
+                    )
+                }
+
+                locations.filter { it.relation == Relation.BETWEEN }.forEach { location ->
+                    solver.add(
+                        context.mkEq(
+                            context.mkMul(x(location.id), context.mkInt(2)),
+                            context.mkAdd(x(location.location1!!), x(location.location2!!))
+                        )
+                    )
+                    solver.add(
+                        context.mkEq(
+                            context.mkMul(y(location.id), context.mkInt(2)),
+                            context.mkAdd(
+                                y(location.location1),
+                                y(location.location2)
+                            )
+                        )
+                    )
+                }
+
+                val status = solver.check()
+                check(status == Status.SATISFIABLE) {
+                    "Geen oplossing beschikbaar: $status"
+                }
+
+                val model = solver.model
+                resultX = (model.eval(x(lookFor), true) as RatNum).numerator.int
+                resultY = (model.eval(y(lookFor), true) as RatNum).numerator.int
+
+                "$resultX,$resultY"
+
+            }
+        }
 
     enum class Relation { ABSOLUTE, RELATIVE, BETWEEN }
     data class Location(
