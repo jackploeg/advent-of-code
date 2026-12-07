@@ -6,6 +6,7 @@ import nl.jackploeg.aoc._2026.calendar.day03.Day03Test
 import nl.jackploeg.aoc._2026.calendar.day04.Day04Test
 import nl.jackploeg.aoc._2026.calendar.day05.Day05Test
 import nl.jackploeg.aoc._2026.calendar.day06.Day06Test
+import nl.jackploeg.aoc._2026.calendar.day07.Day07Test
 import javax.inject.Singleton
 import nl.jackploeg.aoc.DayComponent
 import nl.jackploeg.aoc.InputModule
@@ -20,4 +21,5 @@ internal interface TestDayComponent : DayComponent {
   fun inject(day04Test: Day04Test)
   fun inject(day05Test: Day05Test)
   fun inject(day06Test: Day06Test)
+  fun inject(day07Test: Day07Test)
 }
