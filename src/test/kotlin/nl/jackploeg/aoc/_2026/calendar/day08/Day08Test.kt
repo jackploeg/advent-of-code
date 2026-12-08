@@ -22,18 +22,13 @@ internal class Day08Test {
   }
 
   @Test
-  fun testDay08PartTwoTestInput() {
-    assertEquals(-1, day08.partTwo(DAY_08_TEST))
-  }
-
-  @Test
   fun testDay08PartOne() {
     assertEquals("gfdnbpnvpfdnvrgf", day08.partOne(DAY_08))
   }
 
   @Test
   fun testDay08PartTwo() {
-    assertEquals(-1, day08.partTwo(DAY_08))
+    assertEquals("fpvnbprgndfpvbpr", day08.partTwo(DAY_08))
   }
 
   companion object {
