@@ -3,6 +3,7 @@ package nl.jackploeg.aoc._2026.calendar.day06
 import javax.inject.Inject
 import kotlin.Int
 import nl.jackploeg.aoc.generators.InputGenerator.InputGeneratorFactory
+import kotlin.math.sqrt
 
 class Day06 @Inject constructor(
     private val generatorFactory: InputGeneratorFactory,
@@ -75,7 +76,7 @@ class Day06 @Inject constructor(
             }
         }
 
-        val sideLength = Math.sqrt(lights.size.toDouble()).toInt()
+        val sideLength = sqrt(lights.size.toDouble()).toInt()
         require(sideLength * sideLength == lights.size) { "The lights do not form a square grid" }
 
         val visited = mutableSetOf<Int>()
