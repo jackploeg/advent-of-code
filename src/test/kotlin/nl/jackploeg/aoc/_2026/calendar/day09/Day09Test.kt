@@ -26,19 +26,24 @@ internal class Day09Test {
     assertEquals(1853455, day09.partOne(DAY_09_TEST2))
   }
 
-  @Test
-  fun testDay09PartTwoTestInput() {
-    assertEquals(-1, day09.partTwo(DAY_09_TEST))
-  }
+    @Test
+    fun testDay09PartTwoTestInput() {
+        assertEquals(662985, day09.partTwo(DAY_09_TEST))
+    }
 
-  @Test
+    @Test
+    fun testDay09PartTwoTestInput2() {
+        assertEquals(2663193L, day09.partTwo(DAY_09_TEST2))
+    }
+
+    @Test
   fun testDay09PartOne() {
-    assertEquals(-1, day09.partOne(DAY_09))
+    assertEquals(8088006628, day09.partOne(DAY_09))
   }
 
   @Test
   fun testDay09PartTwo() {
-    assertEquals(-1, day09.partTwo(DAY_09))
+    assertEquals(8770222102, day09.partTwo(DAY_09))
   }
 
   companion object {
