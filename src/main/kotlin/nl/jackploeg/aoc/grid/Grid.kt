@@ -1,5 +1,6 @@
 package nl.jackploeg.aoc.grid
 
+import nl.jackploeg.aoc.utilities.splitOnEmptyLines
 import java.io.File
 
 class CharacterGrid(val grid: MutableMap<Cell, Char>) : Map<Cell, Char> by grid {
@@ -13,8 +14,15 @@ class CharacterGrid(val grid: MutableMap<Cell, Char>) : Map<Cell, Char> by grid 
         grid.keys.map { it.row }.distinct().sorted().last()
 
     companion object {
-        fun fromFile(filename: String): CharacterGrid {
-            val rows = File(filename).readLines()
+        fun fromFile(filename: String): CharacterGrid = fromLines(File(filename).readLines())
+
+        fun allFromFile(filename: String): List<CharacterGrid> =
+            File(filename).readLines()
+                .splitOnEmptyLines()
+                .filter { it.isNotEmpty() }
+                .map(::fromLines)
+
+        private fun fromLines(rows: List<String>): CharacterGrid {
             val initGrid = rows.flatMapIndexed { rowIndex, row ->
                 row.mapIndexed { colIndex, char ->
                     Cell(rowIndex, colIndex) to char
@@ -23,6 +31,7 @@ class CharacterGrid(val grid: MutableMap<Cell, Char>) : Map<Cell, Char> by grid 
 
             return CharacterGrid(initGrid.toMutableMap())
         }
+
         fun withSize(size: Int): CharacterGrid {
             val grid = mutableMapOf<Cell, Char>()
             for (row in 0 until size) {
