@@ -18,7 +18,17 @@ internal class Day12Test {
 
   @Test
   fun testDay12PartOneTestInput() {
-    assertEquals(-1, day12.partOne(DAY_12_TEST))
+    assertEquals(19_472_200L, day12.partOne(DAY_12_TEST))
+  }
+
+  @Test
+  fun testDay12PartOneTestInputWithoutExtraExpansions() {
+    assertEquals(40L, day12.shortestPath(DAY_12_TEST, 0))
+  }
+
+  @Test
+  fun testDay12PartOneTestInputWithOneExtraExpansion() {
+    assertEquals(222L, day12.shortestPath(DAY_12_TEST, 1))
   }
 
   @Test
@@ -28,7 +38,7 @@ internal class Day12Test {
 
   @Test
   fun testDay12PartOne() {
-    assertEquals(-1, day12.partOne(DAY_12))
+    assertEquals(810_884_065_213_664L, day12.partOne(DAY_12))
   }
 
   @Test
