@@ -1,11 +1,8 @@
 package nl.jackploeg.aoc._2026.calendar.day11
 
-import nl.jackploeg.aoc._2026.calendar.day05.operation
-import javax.inject.Inject
-import kotlin.Int
 import nl.jackploeg.aoc.generators.InputGenerator.InputGeneratorFactory
 import nl.jackploeg.aoc.utilities.readStringFile
-import kotlin.text.toLong
+import javax.inject.Inject
 
 class Day11 @Inject constructor(
     private val generatorFactory: InputGeneratorFactory,
