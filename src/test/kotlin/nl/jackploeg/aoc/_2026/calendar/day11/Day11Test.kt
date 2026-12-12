@@ -23,17 +23,17 @@ internal class Day11Test {
 
   @Test
   fun testDay11PartTwoTestInput() {
-    assertEquals(-1, day11.partTwo(DAY_11_TEST))
+    assertEquals(40, day11.partTwo(DAY_11_TEST))
   }
 
   @Test
   fun testDay11PartOne() {
-    assertEquals(-1, day11.partOne(DAY_11))
+    assertEquals(76525124, day11.partOne(DAY_11))
   }
 
   @Test
   fun testDay11PartTwo() {
-    assertEquals(-1, day11.partTwo(DAY_11))
+    assertEquals(141103541598548L, day11.partTwo(DAY_11))
   }
 
   companion object {
